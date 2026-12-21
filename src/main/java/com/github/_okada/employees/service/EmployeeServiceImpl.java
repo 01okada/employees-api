@@ -1,6 +1,6 @@
 package com.github._okada.employees.service;
 
-import com.github._okada.employees.dao.EmployeeDAO;
+import com.github._okada.employees.dao.EmployeeRepository;
 import com.github._okada.employees.entity.Employee;
 import com.github._okada.employees.request.EmployeeRequest;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,25 +8,33 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class EmployeeServiceImpl  implements EmployeeService{
 
-    private final EmployeeDAO employeeDAO;
+    private  EmployeeRepository employeeRepository;
 
     @Autowired
-    public EmployeeServiceImpl(EmployeeDAO theEmployeeDAO){
-        employeeDAO = theEmployeeDAO;
+    public EmployeeServiceImpl(EmployeeRepository theEmployeeRepository){
+        employeeRepository = theEmployeeRepository;
     }
 
     @Override
     public List<Employee> findAll() {
-        return employeeDAO.findAll();
+        return employeeRepository.findAll();
     }
 
     @Override
     public Employee findById(long theId) {
-        Employee theEmployee = employeeDAO.findById(theId);
+        Optional<Employee> result = employeeRepository.findById(theId);
+
+        Employee theEmployee = null;
+        if (result.isPresent()){
+            theEmployee = result.get();
+        } else{
+            throw new RuntimeException("Didn't find employee ID");
+        }
         return theEmployee;
     }
 
@@ -35,14 +43,14 @@ public class EmployeeServiceImpl  implements EmployeeService{
     @Override
     public Employee save(EmployeeRequest employeeRequest) {
         Employee theEmployee = convertToEmployee(0, employeeRequest);
-        return employeeDAO.save(theEmployee);
+        return employeeRepository.save(theEmployee);
     }
 
     @Transactional
     @Override
     public Employee update(long id, EmployeeRequest employeeRequest) {
         Employee theEmployee = convertToEmployee(id, employeeRequest);
-        return employeeDAO.save(theEmployee);
+        return employeeRepository.save(theEmployee);
     }
 
     @Override
@@ -53,6 +61,6 @@ public class EmployeeServiceImpl  implements EmployeeService{
     @Transactional
     @Override
     public void deleteById(long theId) {
-        employeeDAO.deleteById(theId);
+        employeeRepository.deleteById(theId);
     }
 }
