@@ -1,9 +1,11 @@
 package com.github._okada.employees.controller;
 
 import com.github._okada.employees.entity.Employee;
+import com.github._okada.employees.request.EmployeeRequest;
 import com.github._okada.employees.service.EmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -38,4 +40,28 @@ public class EmployeeRestController {
         Employee theEmployee = employeeService.findById(employeeId);
         return theEmployee;
     }
+
+    @Operation(summary= "Create a new employee to the db")
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Employee addEmployee(@Valid @RequestBody EmployeeRequest theEmployee){
+        Employee dbEmployee = employeeService.save(theEmployee);
+            return dbEmployee;
+    }
+
+    @Operation(summary = "Update an employee")
+    @ResponseStatus(HttpStatus.OK)
+    @PutMapping
+    public Employee updateEmployee(@PathVariable @Min(value = 1) long employeeId, @Valid @RequestBody EmployeeRequest employeeRequest){
+        Employee dbEmployee = employeeService.update(employeeId, employeeRequest);
+        return dbEmployee;
+    }
+
+    @Operation(summary ="Delete an employee")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping({"employeeId"})
+   public void deleteEmployee(@PathVariable @Min(value =1) long employeeId){
+        employeeService.deleteById(employeeId);
+   }
+
 }
